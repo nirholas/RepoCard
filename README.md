@@ -122,7 +122,9 @@ Inputs: `variant`, `layout`, `palette`, `font`, `path` (default `.github/social-
 
 ## For AI agents
 
-RepoCard is an MCP server (Streamable HTTP, no auth):
+RepoCard is an MCP server (Streamable HTTP, no auth), listed in the
+[official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=xyz.repocard/repocard)
+as `xyz.repocard/repocard`:
 
 ```bash
 claude mcp add --transport http repocard https://repocard.xyz/mcp
