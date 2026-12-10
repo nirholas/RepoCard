@@ -6,7 +6,7 @@
   "license": "MIT",
   "bin": { "repocard": "dist/repocard.mjs" },
   "files": ["dist", "fonts", "README.md"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": "^22.20.0 || >=24.5.0" },
   "repository": { "type": "git", "url": "git+https://github.com/nirholas/RepoCard.git", "directory": "packages/cli" },
   "homepage": "https://github.com/nirholas/RepoCard#cli",
   "bugs": { "url": "https://github.com/nirholas/RepoCard/issues" },
