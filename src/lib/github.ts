@@ -50,6 +50,8 @@ const README_LIMIT = 6000;
 /** Minimal read-only GitHub REST client. Never writes to GitHub. */
 export class GitHubClient {
   private readonly fetcher: typeof fetch;
+  /** Set once GitHub answers 401 to the configured token (revoked, expired or malformed). */
+  private tokenRejected = false;
 
   constructor(private readonly options: GitHubClientOptions = {}) {
     this.fetcher = options.fetcher ?? ((input, init) => fetch(input, init));
@@ -61,16 +63,31 @@ export class GitHubClient {
       'user-agent': this.options.userAgent ?? 'RepoCard (+https://github.com/nirholas/RepoCard)',
       'x-github-api-version': '2022-11-28',
     };
-    if (this.options.token) h.authorization = `Bearer ${this.options.token}`;
+    const token = this.activeToken();
+    if (token) h.authorization = `Bearer ${token}`;
     return h;
   }
 
+  private activeToken(): string | undefined {
+    return this.tokenRejected ? undefined : this.options.token;
+  }
+
+  /**
+   * A revoked token makes GitHub refuse even public reads, which would take
+   * every card down until someone replaces the secret. Drop it instead and keep
+   * serving on the anonymous limit (60 requests an hour per IP).
+   */
+  private rejectToken(): void {
+    if (this.tokenRejected) return;
+    this.tokenRejected = true;
+    console.warn('RepoCard: GitHub rejected GITHUB_TOKEN with 401; continuing unauthenticated. Replace the secret.');
+  }
+
   private async request(path: string, accept?: string): Promise<Response> {
-    let res: Response;
-    try {
-      res = await this.fetcher(`${API}${path}`, { headers: this.headers(accept) });
-    } catch (err) {
-      throw upstream(`Could not reach GitHub: ${(err as Error).message}`);
+    let res = await this.send(path, accept);
+    if (res.status === 401 && this.activeToken()) {
+      this.rejectToken();
+      res = await this.send(path, accept);
     }
     if (res.status === 403 || res.status === 429) {
       const reset = Number(res.headers.get('x-ratelimit-reset'));
@@ -84,13 +101,21 @@ export class GitHubClient {
     return res;
   }
 
+  private async send(path: string, accept?: string): Promise<Response> {
+    try {
+      return await this.fetcher(`${API}${path}`, { headers: this.headers(accept) });
+    } catch (err) {
+      throw upstream(`Could not reach GitHub: ${(err as Error).message}`);
+    }
+  }
+
   /**
    * Repository data. With a token this is one GraphQL request (metadata,
    * languages, topics and README together, on GraphQL's separate rate limit);
    * otherwise, or if GraphQL fails, three REST requests.
    */
   async getRepo(ref: RepoRef): Promise<RepoData> {
-    if (this.options.token) {
+    if (this.activeToken()) {
       try {
         const viaGraphql = await this.getRepoGraphql(ref);
         if (viaGraphql) return viaGraphql;
@@ -113,6 +138,7 @@ export class GitHubClient {
     } catch {
       return null;
     }
+    if (res.status === 401) this.rejectToken();
     if (!res.ok) return null;
     const body = (await res.json()) as { data?: { repository: GqlRepo | null }; errors?: { type?: string }[] };
     if (body.errors?.some((e) => e.type === 'NOT_FOUND') || (body.data && body.data.repository === null)) {

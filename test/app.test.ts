@@ -240,6 +240,31 @@ describe('GitHub client', () => {
     expect(repo.stars).toBe(1234);
     expect(fetcher.calls.length).toBe(4);
   });
+
+  it('keeps working without the token when GitHub rejects it as revoked or expired', async () => {
+    // GitHub answers 401 to every request that carries a revoked token, including
+    // public reads that would succeed anonymously.
+    const anonymous = fakeFetch(githubRoutes());
+    const authed: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      if (headers.has('authorization')) {
+        authed.push(String(input));
+        return new Response('{"message":"Bad credentials"}', { status: 401 });
+      }
+      return anonymous(input, init);
+    }) as typeof fetch;
+    const client = new GitHubClient({ token: 'revoked', fetcher });
+
+    const repo = await client.getRepo({ owner: 'octo', repo: 'widget-kit' });
+    expect(repo.stars).toBe(1234);
+    const list = await client.listRepos('octo', 5);
+    expect(list.length).toBeGreaterThan(0);
+    // After the first rejection the client stops sending the dead token.
+    const before = authed.length;
+    await client.getRepo({ owner: 'octo', repo: 'widget-kit' });
+    expect(authed.length).toBe(before);
+  });
 });
 
 describe('MCP', () => {
