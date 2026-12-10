@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "xyz.repocard/repocard",
+  "title": "RepoCard",
+  "description": "Design and render social preview images (Open Graph cards) for public GitHub repositories.",
+  "version": "1.0.0",
+  "websiteUrl": "https://repocard.xyz",
+  "repository": {
+    "url": "https://github.com/nirholas/RepoCard",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://repocard.xyz/mcp"
+    }
+  ]
+}

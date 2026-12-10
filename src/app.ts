@@ -201,6 +201,10 @@ export async function handle(request: Request, env: Env, ctx: ExecutionContextLi
     if (path === '/llms-full.txt') return text(llmsFullTxt(base), 'text/plain; charset=utf-8');
     if (path === '/robots.txt') return text(robotsTxt(base), 'text/plain; charset=utf-8', 'public, max-age=86400');
     if (path === '/sitemap.xml') return text(sitemapXml(base), 'application/xml; charset=utf-8', 'public, max-age=86400');
+    if (path === '/.well-known/mcp-registry-auth' && env.MCP_REGISTRY_AUTH) {
+      // Fetched by the official MCP Registry (no redirects, plain text) to verify the domain namespace.
+      return text(env.MCP_REGISTRY_AUTH.trim(), 'text/plain; charset=utf-8', 'public, max-age=300');
+    }
     if (path === '/.well-known/security.txt') return text(securityTxt(base), 'text/plain; charset=utf-8', 'public, max-age=86400');
     if (path === '/.well-known/mcp.json' || path === '/.well-known/mcp/server-card.json') {
       return json(mcpServerCard(base), { cache: 'public, max-age=3600' });

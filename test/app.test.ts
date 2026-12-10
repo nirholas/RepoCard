@@ -192,6 +192,15 @@ describe('discovery documents', () => {
     expect(full).toContain('https://repocard.test/card/{owner}/{repo}.png');
   });
 
+  it('serves the MCP Registry domain proof only when one is configured', async () => {
+    const record = 'v=MCPv1; k=ed25519; p=z7E1s+4BnsEyWyRDR1BlmVhy7FmWblkCSNFcH5lNMQ0=';
+    const res = await setup({ MCP_REGISTRY_AUTH: record }).call('/.well-known/mcp-registry-auth');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await res.text()).toBe(record);
+    expect((await setup().call('/.well-known/mcp-registry-auth')).status).toBe(404);
+  });
+
   it('serves .well-known documents', async () => {
     const t = setup();
     const sec = await (await t.call('/.well-known/security.txt')).text();

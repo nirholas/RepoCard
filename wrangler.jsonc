@@ -45,7 +45,10 @@
   "vars": {
     "PUBLIC_URL": "https://repocard.xyz",
     "AI_PROVIDER": "workers-ai",
-    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    // Public key proving repocard.xyz to the MCP Registry (server.json name xyz.repocard/repocard).
+    // Self-hosting? Delete this line, or replace it with your own domain's record.
+    "MCP_REGISTRY_AUTH": "v=MCPv1; k=ed25519; p=z7E1s+4BnsEyWyRDR1BlmVhy7FmWblkCSNFcH5lNMQ0="
   }
 
   // Secrets (never commit these):

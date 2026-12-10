@@ -35,6 +35,12 @@ export interface Env {
   /** API key for the OpenAI-compatible endpoint (secret). */
   LLM_API_KEY?: string;
   LLM_MODEL?: string;
+  /**
+   * Public proof record for the official MCP Registry's HTTP domain verification
+   * (`v=MCPv1; k=ed25519; p=...`), served at /.well-known/mcp-registry-auth.
+   * Not a secret. Leave unset unless you publish this server under your own domain.
+   */
+  MCP_REGISTRY_AUTH?: string;
   /** Canonical public origin, e.g. https://repocard.xyz. Defaults to the request origin. */
   PUBLIC_URL?: string;
 }
