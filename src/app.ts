@@ -77,7 +77,9 @@ async function errorCard(renderer: Renderer, err: HttpError, format: 'png' | 'sv
   try {
     const body = format === 'png' ? await renderer.png(input) : await renderer.svg(input);
     return imageResponse(body, format, err.status, { ...err.headers, 'x-repocard-error': err.code });
-  } catch {
+  } catch (renderErr) {
+    // A failing error card means rendering itself is broken: say so in the logs.
+    console.error(JSON.stringify({ event: 'error_card_render_failed', message: String(renderErr), stack: (renderErr as Error)?.stack }));
     return errorJson(err);
   }
 }

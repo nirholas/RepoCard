@@ -46,7 +46,8 @@
     "fonts:sync": "node scripts/sync-fonts.mjs",
     "cf-typegen": "wrangler types",
     "check": "npm run typecheck && npm test",
-    "llms:sync": "tsx scripts/sync-llms.ts"
+    "llms:sync": "tsx scripts/sync-llms.ts",
+    "hb:trampolines": "tsx scripts/hb-trampolines.ts"
   },
   "dependencies": {
     "@cf-wasm/satori": "^0.4.2",

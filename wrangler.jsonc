@@ -26,6 +26,9 @@
   },
 
   "rules": [{ "type": "Data", "globs": ["**/*.woff"], "fallthrough": false }],
+  // satori shapes text with harfbuzzjs, whose package entry crashes on Workers;
+  // this loader bundles hb.wasm instead (see the file's header).
+  "alias": { "harfbuzzjs": "./src/render/harfbuzz-workerd.ts" },
 
   // Workers AI designs the cards. Remove to use deterministic designs only.
   "ai": { "binding": "AI" },
