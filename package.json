@@ -1,6 +1,6 @@
 {
   "name": "repocard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "AI-designed social preview images for your GitHub repos. Reads your README, designs unique cards, renders crisp PNGs.",
   "keywords": [

@@ -3,7 +3,7 @@ import { PALETTES } from './design/palettes';
 import type { RepoData, RepoSummary } from './lib/github';
 import { fnv1a } from './lib/hash';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 /** Short revision token so image URLs change when designs are regenerated. */
 export function revision(set: Pick<DesignSet, 'generatedAt'>): string {

@@ -3,7 +3,7 @@
   "name": "xyz.repocard/repocard",
   "title": "RepoCard",
   "description": "Design and render social preview images (Open Graph cards) for public GitHub repositories.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://repocard.xyz",
   "repository": {
     "url": "https://github.com/nirholas/RepoCard",

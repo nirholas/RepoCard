@@ -30,6 +30,8 @@
 
 ---
 
+**RepoCard is a free, open-source social preview generator for GitHub repositories:** it reads a repo's README, description and topics, has an AI art director design four original Open Graph cards, and renders them as 1280×640 PNGs you can upload, embed by URL, or apply to every repo of an account.
+
 The **social preview** is the image people see when your repository link is shared on X, LinkedIn, Slack, Discord or iMessage. Most repos show GitHub's generic card, and template generators put every project on the same layout. RepoCard designs a card that fits *your* project instead.
 
 - **Designed, not templated.** An LLM reads the description, README, topics and languages, then art-directs four distinct concepts: layout, palette, typography, a one-line tagline and keywords.
@@ -234,9 +236,21 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## FAQ
 
+**What is a GitHub social preview image?** The Open Graph image shown when a repository link is shared on X, LinkedIn, Slack, Discord or iMessage. Without one, GitHub shows a generic card with the repo name and your avatar.
+
+**What size should a GitHub social preview be?** GitHub recommends 1280×640 pixels and requires under 1 MB. Every RepoCard PNG is exactly 1280×640 and under that limit.
+
+**How do I set it?** Repository **Settings**, **Social preview**, **Edit**, **Upload an image**. GitHub has no API for setting it, so for many repos use [bulk export](https://repocard.xyz/bulk/), `npx repocard apply` (uploads through your own browser) or the GitHub Action. See [Add it to GitHub](#add-it-to-github).
+
+**Is it free?** Yes. The hosted service at repocard.xyz needs no account or API key, with per-IP limits of 60 new renders and 10 AI designs a minute. The code is MIT licensed and self-hostable on one Cloudflare Worker.
+
 **Does it work with private repos?** No. It reads public data through the GitHub API and never asks for account access.
 
 **Which model designs the cards?** An open model on Cloudflare Workers AI by default; any OpenAI-compatible endpoint when self-hosting. If the model fails, RepoCard falls back to deterministic designs, so you always get a card.
+
+**Can the AI put garbled text on my card?** No. The model only picks a layout, palette, typography and short text from a closed vocabulary; code renders the card with real fonts (Satori and resvg), and the README is treated as untrusted data.
+
+**Can an AI agent make one for me?** Yes. Add the MCP server (`https://repocard.xyz/mcp`, listed in the official MCP Registry as `xyz.repocard/repocard`) to Claude Code, Cursor or VS Code and ask for a social preview. There is also an [OpenAPI spec](https://repocard.xyz/openapi.json) and [llms.txt](https://repocard.xyz/llms.txt).
 
 **Why does X/LinkedIn still show the old image?** Platforms cache link previews for days. Most have a tool to refresh a URL.
 
