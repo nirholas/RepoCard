@@ -65,6 +65,9 @@ export function backgroundSvg(kind: Background, p: Palette): string {
       break;
     }
 
+    case 'flat':
+      break;
+
     case 'solid':
     default:
       defs = `<linearGradient id="rc-s" x1="0" y1="0" x2="${WIDTH * 0.35}" y2="${HEIGHT}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${mix(p.bg, p.bg2, 0.6)}"/></linearGradient>`;

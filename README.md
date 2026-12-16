@@ -36,7 +36,7 @@ The **social preview** is the image people see when your repository link is shar
 
 - **Designed, not templated.** An LLM reads the description, README, topics and languages, then art-directs four distinct concepts: layout, palette, typography, a one-line tagline and keywords.
 - **Crisp, correct text.** The model never draws pixels. Code renders the design with real fonts, so there's no garbled AI lettering. Output is exactly 1280×640 and under GitHub's 1 MB limit.
-- **Always legible.** Sixteen curated palettes that pass WCAG contrast, and brand accents adjusted until they're readable.
+- **Always legible.** Twenty-four curated palettes that pass WCAG contrast, and brand accents adjusted until they're readable.
 - **Every repo, not just one.** Bulk export for a whole account, a CLI that can upload to every repo, and a GitHub Action that keeps cards fresh.
 - **Agent-native.** MCP server, OpenAPI spec and `llms.txt`, so AI agents can design and explain setup for you.
 - **Runs on Cloudflare.** One Worker with Workers AI, KV and static assets. MIT licensed and self-hostable.

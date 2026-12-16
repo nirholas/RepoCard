@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, ensureContrast, isHex, mix } from '../src/design/color';
-import { conciseTagline, fallbackDesigns } from '../src/design/fallback';
+import { conciseTagline, fallbackDesigns, FEED_LINE, feedLine, feedMark } from '../src/design/fallback';
 import { PALETTES } from '../src/design/palettes';
-import { PALETTE_NAMES, LAYOUTS } from '../src/design/types';
+import { symbolFor } from '../src/design/symbols';
+import { FEED_LAYOUTS, isFeedLayout, LAYOUTS, PALETTE_NAMES } from '../src/design/types';
 import { cleanEmoji, cleanText, resolvePalette, sanitizeSpec } from '../src/design/validate';
 import { readmeToText } from '../src/lib/github';
 import { fnv1a } from '../src/lib/hash';
 import { formatRepoRef, parseRepoRef } from '../src/lib/repo-ref';
 import { breakable, fitTitle, formatCount, monogram } from '../src/render/components';
+import { dominantColor } from '../src/render/dominant';
 import { emojiCode, notoFamily } from '../src/render/engine';
+import { billboardLines, fitBlock } from '../src/render/layouts';
 import { repoFixture } from './fixtures';
 
 describe('parseRepoRef', () => {
@@ -124,8 +127,55 @@ describe('fallbackDesigns', () => {
 
   it('varies across repositories', () => {
     const names = ['a/one', 'b/two', 'c/three', 'd/four', 'e/five'];
-    const firsts = names.map((n) => fallbackDesigns(repoFixture({ fullName: n })).concepts[0]!.layout);
-    expect(new Set(firsts).size).toBeGreaterThan(1);
+    const looks = names.map((n) => fallbackDesigns(repoFixture({ fullName: n, ownerType: 'User' })).concepts.map((c) => `${c.layout} ${c.palette} ${c.font}`).join());
+    expect(new Set(looks).size).toBe(names.length);
+  });
+
+  it('leads with the feed layouts, each on its own field, and keeps detail for the last concept', () => {
+    for (const ownerType of ['User', 'Organization'] as const) {
+      const { concepts } = fallbackDesigns(repoFixture({ ownerType }));
+      expect(concepts.slice(0, 3).map((c) => c.layout)).toEqual([...FEED_LAYOUTS]);
+      expect(isFeedLayout(concepts[3]!.layout)).toBe(false);
+      expect(new Set(concepts.map((c) => c.palette)).size).toBe(4);
+      expect(concepts[0]!.palette === 'brand').toBe(ownerType === 'Organization');
+      for (const c of concepts.slice(0, 3)) expect(c.tagline.length).toBeLessThanOrEqual(FEED_LINE);
+    }
+  });
+
+  it('always offers a light and a dark card', () => {
+    for (let i = 0; i < 60; i++) {
+      for (const ownerType of ['User', 'Organization'] as const) {
+        // The mode of a brand card depends on the avatar, so it cannot be counted on.
+        const fixed = fallbackDesigns(repoFixture({ fullName: `octo/repo-${i}`, ownerType })).concepts.filter((c) => c.palette !== 'brand');
+        expect(new Set(fixed.map((c) => PALETTES[c.palette].mode))).toEqual(new Set(['light', 'dark']));
+      }
+    }
+  });
+
+  it('cuts taglines to one whole phrase', () => {
+    const cases: [string, string, string][] = [
+      ['Fair-code workflow automation platform with native AI capabilities.', 'n8n', 'Fair-code workflow automation platform'],
+      ['Forklift Simulator 3D: free, realistic forklift driving game in the browser.', 'forklift-simulator', 'Free, realistic forklift driving game'],
+      ['SearXNG is a free internet metasearch engine which aggregates results', 'searxng', 'Free internet metasearch engine'],
+      ['Is your website post-quantum ready? Check any domain.', 'post-quantum-ready', 'Is your website post-quantum ready?'],
+      [':kangaroo: - PouchDB is a pocket-sized database.', 'pouchdb', 'A pocket-sized database'],
+      ['Bitwarden client apps (web, browser extension, desktop, and cli).', 'clients', 'Bitwarden client apps'],
+      ['A cat(1) clone with wings.', 'bat', 'A cat(1) clone with wings'],
+      ['A reimplementation of the DOS game `The legend of Jin Yong Heroes` for phones', 'kys', 'Reimplementation of the DOS game'],
+      ['A feature-rich command-line audio/video downloader', 'yt-dlp', 'Feature-rich command-line audio/video downloader'],
+    ];
+    for (const [text, name, want] of cases) expect(feedLine(text, name)).toBe(want);
+    expect(feedLine('一款简洁优雅的词典翻译应用程序，开箱即用，支持离线识别', 'Easydict')).toBe('一款简洁优雅的词典翻译应用程序');
+  });
+
+  it('gives every repository an object', () => {
+    expect(feedMark(repoFixture())).toEqual({ mark: 'avatar' });
+    expect(feedMark(repoFixture({ ownerType: 'User', name: 'bat', topics: ['cli'] }))).toEqual({ mark: 'emoji', emoji: '🦇' });
+    expect(feedMark(repoFixture({ ownerType: 'User', name: 'zzz', topics: [], description: 'Qwerty.' }))).toEqual({ mark: 'monogram' });
+    // The name says more than the topics, and the topics more than the description.
+    expect(symbolFor({ name: 'game-engine', topics: ['security'], description: 'A database' })).toBe('🎮');
+    // What a project does comes before how it gets paid.
+    expect(symbolFor({ name: 'three.ws', topics: ['solana', 'x402', 'ai-agents'], description: '' })).toBe('🤖');
   });
 
   it('writes concise taglines', () => {
@@ -136,15 +186,51 @@ describe('fallbackDesigns', () => {
       'Awesome lists about all kinds of interesting topics',
     );
     expect(conciseTagline('The React Framework')).toBe('The React Framework');
+    expect(conciseTagline(':cherry_blossom: A command-line fuzzy finder')).toBe('A command-line fuzzy finder');
   });
 
   it('falls back to README or a generic line when there is no description', () => {
     expect(fallbackDesigns(repoFixture({ description: '' })).concepts[0]!.tagline).toMatch(/Composable widgets/);
-    expect(fallbackDesigns(repoFixture({ description: '', readme: '' })).concepts[0]!.tagline).toBe('A TypeScript project by octo.');
+    expect(fallbackDesigns(repoFixture({ description: '', readme: '' })).concepts[0]!.tagline).toBe('A TypeScript project by octo');
+  });
+});
+
+describe('brand color', () => {
+  it('keeps text readable on any color', () => {
+    for (const hex of ['#ff6d9a', '#3ecf8e', '#ff0000', '#00ff00', '#0000ff', '#808080', '#000000', '#ffffff', '#7c3aed', '#777700']) {
+      const p = resolvePalette({ palette: 'brand', accent: hex });
+      expect(contrast(p.fg, p.bg), hex).toBeGreaterThanOrEqual(7);
+      expect(contrast(p.muted, p.bg), hex).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('finds the color people would name', () => {
+    const image = (...px: [number, number, number, number][]) => new Uint8Array(px.flat());
+    const white = Array.from({ length: 80 }, () => [255, 255, 255, 255] as [number, number, number, number]);
+    const pink = Array.from({ length: 20 }, () => [234, 75, 113, 255] as [number, number, number, number]);
+    expect(dominantColor(image(...white, ...pink))).toBe('#ea4b71');
+    expect(dominantColor(image(...white))).toBeNull();
+    expect(dominantColor(image([255, 0, 0, 0]))).toBeNull();
   });
 });
 
 describe('render helpers', () => {
+  it('breaks names for the billboard, or refuses', () => {
+    expect(billboardLines('n8n')).toEqual(['n8n']);
+    expect(billboardLines('forklift-simulator')).toEqual(['forklift-', 'simulator']);
+    expect(billboardLines('next.js')).toEqual(['next.js']);
+    expect(billboardLines('generative-ai-for-beginners')).toEqual(['generative-', 'ai-for-', 'beginners']);
+    expect(billboardLines('annotated_deep_learning_paper_implementations')).toBeNull();
+    expect(billboardLines('supercalifragilistic')).toBeNull();
+  });
+
+  it('fits a headline into its box', () => {
+    expect(fitBlock('Short', 1136, 372, 128, 52, 0.58, 1.04)).toBe(128);
+    const size = fitBlock('Fair-code workflow automation platform for teams', 1136, 372, 128, 52, 0.58, 1.04);
+    expect(size).toBeGreaterThan(80);
+    expect(size).toBeLessThan(128);
+  });
+
   it('formats counts', () => {
     expect([0, 999, 1000, 1234, 9999, 12_345, 999_499, 1_500_000].map(formatCount)).toEqual(['0', '999', '1k', '1.2k', '10k', '12k', '999k', '1.5M']);
   });

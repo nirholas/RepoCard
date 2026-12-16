@@ -199,6 +199,88 @@ function seeded(seed) {
   };
 }
 
+// src/design/symbols.ts
+var SYMBOLS = [
+  // Names that already are an object. Drawing the thing itself beats any category.
+  ["\u{1F987}", "bat"],
+  ["\u{1F98A}", "fox"],
+  ["\u{1F43B}", "bear"],
+  ["\u{1F43C}", "panda pandas"],
+  ["\u{1F419}", "octopus"],
+  ["\u{1F989}", "owl"],
+  ["\u{1F41D}", "bee hive"],
+  ["\u{1F980}", "crab"],
+  ["\u{1F422}", "turtle"],
+  ["\u{1F984}", "unicorn"],
+  ["\u{1F409}", "dragon"],
+  ["\u{1F47B}", "ghost phantom"],
+  ["\u{1F525}", "fire flame ember"],
+  ["\u26A1", "lightning bolt flash"],
+  ["\u{1F319}", "moon luna lunar"],
+  ["\u2600\uFE0F", "sun solar"],
+  ["\u{1F30A}", "wave ocean sea"],
+  ["\u{1F34B}", "lemon"],
+  ["\u2615", "coffee java"],
+  ["\u{1F48E}", "diamond gem ruby"],
+  ["\u{1F528}", "hammer forge"],
+  ["\u{1F3F0}", "castle fortress"],
+  ["\u{1F331}", "seed sprout"],
+  ["\u{1F3D9}\uFE0F", "city"],
+  ["\u{1F69C}", "forklift tractor"],
+  ["\u{1FAA9}", "club nightclub disco party"],
+  ["\u{1F99E}", "lobster claw"],
+  ["\u{1F3AC}", "video film movie ffmpeg animation streaming"],
+  ["\u{1F3B5}", "music audio sound spotify podcast midi synth"],
+  ["\u{1F399}\uFE0F", "speech voice tts stt transcription whisper microphone"],
+  ["\u{1F4F7}", "photo photos camera image images photography ocr screenshot"],
+  ["\u{1F3AE}", "game games gaming gamedev emulator unity godot"],
+  ["\u{1F3B2}", "random dice boardgame probability"],
+  ["\u{1F0CF}", "poker blackjack"],
+  ["\u{1F5FA}\uFE0F", "map maps gis geospatial geo navigation"],
+  ["\u{1F326}\uFE0F", "weather climate forecast"],
+  ["\u{1F680}", "deploy deployment launch rocket space starter boilerplate"],
+  ["\u{1F433}", "docker container containers"],
+  ["\u26F5", "kubernetes k8s helm"],
+  ["\u{1F510}", "security auth authentication password passwords encryption cryptography oauth secrets vault"],
+  ["\u{1F575}\uFE0F", "osint privacy recon forensics pentest"],
+  ["\u{1F916}", "agent agents bot bots chatbot robot robotics automation"],
+  ["\u{1F4C8}", "trading finance stock stocks market quant analytics metrics dashboard charts monitoring"],
+  // How a project gets paid says less than what it does, so money comes after it.
+  ["\u{1FA99}", "crypto bitcoin token tokens coin defi web3 blockchain ethereum solana wallet"],
+  ["\u{1F4B3}", "payment payments billing checkout stripe x402 invoice"],
+  ["\u{1F9E0}", "ai llm llms ml memory neural learning inference model models gpt rag"],
+  ["\u{1F577}\uFE0F", "scraper scraping crawler crawling spider"],
+  ["\u{1F5C4}\uFE0F", "database db sql postgres mysql sqlite storage backup redis orm"],
+  ["\u{1F50D}", "search finder lookup index explorer"],
+  ["\u{1F4EC}", "email mail newsletter smtp inbox notification notifications"],
+  ["\u{1F4AC}", "chat messaging discord telegram slack whatsapp"],
+  ["\u{1F4C5}", "calendar schedule scheduler cron date time"],
+  ["\u{1F5D2}\uFE0F", "notes note todo markdown knowledge"],
+  ["\u{1F4DA}", "book books docs documentation library tutorial tutorials course learn awesome list guide"],
+  ["\u{1F3A8}", "design css theme themes color colors ui icons icon art drawing"],
+  ["\u{1F9E9}", "plugin plugins extension extensions module addon integration integrations"],
+  ["\u{1F9EA}", "test testing tests lab experiment benchmark"],
+  ["\u{1F310}", "browser web website http network proxy dns vpn translation i18n"],
+  ["\u{1F3E0}", "home smarthome iot homeassistant"],
+  ["\u{1F373}", "recipe recipes cooking food kitchen"],
+  ["\u{1F3E5}", "health medical healthcare fitness"],
+  ["\u{1F6D2}", "shop store ecommerce commerce marketplace"],
+  ["\u{1F4E6}", "package packages npm bundler build installer"],
+  ["\u2328\uFE0F", "cli terminal shell command editor vim ide"],
+  ["\u{1F6E0}\uFE0F", "tool tools toolkit utilities utils sdk framework"]
+];
+var INDEX = /* @__PURE__ */ new Map();
+SYMBOLS.forEach(([, words], i) => words.split(" ").forEach((w) => INDEX.has(w) || INDEX.set(w, i)));
+var wordsOf = (text) => text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+function symbolFor(repo) {
+  for (const text of [repo.name, repo.topics.join(" "), repo.description]) {
+    let best = Infinity;
+    for (const w of wordsOf(text)) best = Math.min(best, INDEX.get(w) ?? Infinity);
+    if (best !== Infinity) return SYMBOLS[best][0];
+  }
+  return void 0;
+}
+
 // src/design/color.ts
 var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function isHex(value) {
@@ -253,6 +335,15 @@ function ensureContrast(color, against, min) {
 
 // src/design/palettes.ts
 var PALETTES = {
+  // Full-strength color fields. "brand" is a stand-in: resolvePalette rebuilds it from the project's own color.
+  brand: { mode: "dark", bg: "#1d3fe0", bg2: "#1632b3", fg: "#ffffff", muted: "#e4e9ff", accent: "#ffffff", accent2: "#ffd60a" },
+  lemon: { mode: "light", bg: "#ffd60a", bg2: "#ffe76b", fg: "#14120a", muted: "#3d3607", accent: "#14120a", accent2: "#1d3fe0" },
+  tangerine: { mode: "light", bg: "#ff8a1f", bg2: "#ffb066", fg: "#1a0d02", muted: "#3d2106", accent: "#1a0d02", accent2: "#fff3e6" },
+  coral: { mode: "light", bg: "#ff6f61", bg2: "#ff9a8f", fg: "#1d0604", muted: "#3d0f0a", accent: "#1d0604", accent2: "#fff0ee" },
+  bubblegum: { mode: "light", bg: "#ff8fd0", bg2: "#ffb8e1", fg: "#25041a", muted: "#4a0d36", accent: "#25041a", accent2: "#fff0f9" },
+  lime: { mode: "light", bg: "#a6e635", bg2: "#c6f27a", fg: "#101a02", muted: "#2b3d0a", accent: "#101a02", accent2: "#1d3fe0" },
+  cobalt: { mode: "dark", bg: "#1d3fe0", bg2: "#1632b3", fg: "#ffffff", muted: "#e4e9ff", accent: "#ffd60a", accent2: "#8fa3ff" },
+  violet: { mode: "dark", bg: "#6227e0", bg2: "#4c1bb5", fg: "#ffffff", muted: "#ece4ff", accent: "#ffd60a", accent2: "#c4a8ff" },
   midnight: { mode: "dark", bg: "#0b1020", bg2: "#18214a", fg: "#f5f7ff", muted: "#a3add0", accent: "#7c9cff", accent2: "#c084fc" },
   obsidian: { mode: "dark", bg: "#0a0a0a", bg2: "#1f1f1f", fg: "#fafafa", muted: "#a3a3a3", accent: "#e5e5e5", accent2: "#737373" },
   aurora: { mode: "dark", bg: "#051a19", bg2: "#0c3532", fg: "#ecfdf5", muted: "#94c2b6", accent: "#34d399", accent2: "#22d3ee" },
@@ -272,11 +363,23 @@ var PALETTES = {
 };
 
 // src/design/types.ts
-var LAYOUTS = ["spotlight", "split", "editorial", "terminal", "poster", "minimal"];
-var BACKGROUNDS = ["aurora", "grid", "dots", "diagonal", "rings", "solid"];
+var LAYOUTS = ["billboard", "lockup", "statement", "spotlight", "split", "editorial", "terminal", "poster", "minimal"];
+var FEED_LAYOUTS = ["billboard", "lockup", "statement"];
+function isFeedLayout(layout) {
+  return FEED_LAYOUTS.includes(layout);
+}
+var BACKGROUNDS = ["flat", "aurora", "grid", "dots", "diagonal", "rings", "solid"];
 var FONTS = ["modern", "geometric", "technical", "editorial", "friendly", "expressive"];
 var MARKS = ["avatar", "monogram", "emoji", "none"];
 var PALETTE_NAMES = [
+  "brand",
+  "lemon",
+  "tangerine",
+  "coral",
+  "bubblegum",
+  "lime",
+  "cobalt",
+  "violet",
   "midnight",
   "obsidian",
   "aurora",
@@ -345,7 +448,25 @@ function sanitizeSpec(input, base) {
   else if (base.accent && o.accent === void 0) spec.accent = base.accent;
   return spec;
 }
+function fieldPalette(color) {
+  const field = normalizeHex(color);
+  const light = luminance(field) > 0.2;
+  const fg = light ? mix(field, "#000000", 0.92) : "#ffffff";
+  const away = light ? "#ffffff" : "#000000";
+  let bg = field;
+  for (let t = 0.04; contrast(fg, bg) < 7 && t <= 1; t += 0.04) bg = mix(field, away, t);
+  return {
+    mode: light ? "light" : "dark",
+    bg,
+    bg2: light ? mix(bg, "#ffffff", 0.45) : mix(bg, "#ffffff", 0.16),
+    fg,
+    muted: ensureContrast(mix(fg, bg, 0.15), bg, 4.5),
+    accent: fg,
+    accent2: ensureContrast(mix(bg, away, 0.5), bg, 1.5)
+  };
+}
 function resolvePalette(spec) {
+  if (spec.palette === "brand" && spec.accent && isHex(spec.accent)) return fieldPalette(spec.accent);
   const p = PALETTES[spec.palette] ?? PALETTES.midnight;
   const accent = spec.accent && isHex(spec.accent) ? spec.accent : p.accent;
   return {
@@ -389,6 +510,9 @@ var LANGUAGE_PALETTES = {
 var ALL_DARK = ["midnight", "obsidian", "aurora", "ember", "nebula", "ocean", "forest", "terminal", "crimson", "gold"];
 var ALL_LIGHT = ["paper", "snow", "mint", "blush", "sand", "sky"];
 var LAYOUT_STYLE = {
+  billboard: { fonts: ["expressive", "geometric", "modern"], backgrounds: ["flat"] },
+  lockup: { fonts: ["modern", "geometric", "friendly"], backgrounds: ["flat"] },
+  statement: { fonts: ["modern", "expressive", "geometric"], backgrounds: ["flat"] },
   spotlight: { fonts: ["modern", "geometric", "expressive"], backgrounds: ["aurora", "dots", "rings"] },
   split: { fonts: ["geometric", "friendly", "modern"], backgrounds: ["grid", "aurora", "solid"] },
   editorial: { fonts: ["editorial"], backgrounds: ["solid", "dots"] },
@@ -396,7 +520,8 @@ var LAYOUT_STYLE = {
   poster: { fonts: ["expressive", "geometric"], backgrounds: ["diagonal", "aurora", "rings"] },
   minimal: { fonts: ["modern", "friendly", "geometric"], backgrounds: ["solid", "dots", "grid"] }
 };
-var LAYOUT_ORDER = ["spotlight", "split", "editorial", "terminal", "poster", "minimal"];
+var DETAIL_LAYOUTS = ["spotlight", "split", "editorial", "terminal", "poster", "minimal"];
+var FIELDS = ["lemon", "tangerine", "coral", "bubblegum", "lime", "cobalt", "violet"];
 function pick(items, rand) {
   return items[Math.floor(rand() * items.length) % items.length];
 }
@@ -407,13 +532,47 @@ function firstSentence(text) {
   return m ? m[1] : line;
 }
 function conciseTagline(text, max = 90) {
-  const t = text.replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s*\[[^\]]*(\]|$)/g, "").replace(/\s*\((note|see|wip|beta|alpha|deprecated)[^)]*(\)|$)/gi, "").replace(/\s+/g, " ").trim();
+  const t = text.replace(/:[a-z0-9_+-]+:/g, " ").replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s*\[[^\]]*(\]|$)/g, "").replace(/\s*\((note|see|wip|beta|alpha|deprecated)[^)]*(\)|$)/gi, "").replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
   const sentence = t.match(/^(.{20,}?[.!?])(\s|$)/)?.[1];
   if (sentence && sentence.length <= max) return sentence;
   const clause = t.match(/^(.{20,}?)(\s*[:;]\s|\s[–—-]\s|,\s)/)?.[1];
   if (clause && clause.length <= max) return clause;
   return cleanText(t, max);
+}
+var FEED_LINE = 48;
+var JOINTS = /* @__PURE__ */ new Set(["with", "for", "that", "which", "to", "in", "on", "and", "using", "via", "by", "from", "through", "without", "so", "when", "written", "built", "based", "powered", "including", "featuring", "plus", "or", "as", "at", "where", "while", "across", "inside", "into", "&", "+"]);
+function feedLine(text, name = "", max = FEED_LINE) {
+  const key2 = (t2) => t2.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  let t = text.replace(/:[a-z0-9_+-]+:/g, " ").replace(/^\s*\[[^\]]*\]/, "").replace(/^[^\p{L}\p{N}"'“.]+/u, "").replace(/…$/, "").replace(/\s+/g, " ").trim();
+  const wide = t.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g)?.length ?? 0;
+  if (wide > t.length / 3) {
+    max = Math.round(max / 2);
+    t = t.split(/[。！；，,;]/)[0].trim();
+    return t.length > max ? t.slice(0, max) : t;
+  }
+  const lead = t.match(/^(.{2,40}?)(?::|\s[–—-]|\sis)\s+(?=\S)/);
+  if (lead && name && key2(lead[1]).length <= key2(name).length + 6 && (key2(lead[1]).startsWith(key2(name)) || key2(name).startsWith(key2(lead[1])))) t = t.slice(lead[0].length);
+  t = (t.match(/^(.{12,}?(?:\?|(?=[.!;:])))[.!;:]*(\s|$)/)?.[1] ?? t).replace(/[.,;:]+$/, "");
+  if (t.length > max) t = t.replace(/^(?:an?|the)\s+(?=\S+\s)/i, "");
+  if (t.length > max) {
+    const words = t.split(" ");
+    let cut = "";
+    let safe = "";
+    for (const [i, w] of words.entries()) {
+      const next = cut ? `${cut} ${w}` : w;
+      if (i >= 2 && (JOINTS.has(w.toLowerCase()) || /[,–—-]$/.test(words[i - 1]))) safe = cut;
+      if (next.length > max) break;
+      cut = next;
+    }
+    if (safe.length < 12 && t.length <= max * 1.25) return t.charAt(0).toUpperCase() + t.slice(1);
+    t = (safe.length >= 12 ? safe : cut).replace(/[\s,;:–—-]+$/, "");
+    for (const q of ['"', "`"]) if (t.split(q).length % 2 === 0) t = t.lastIndexOf(q) > 18 ? t.slice(0, t.lastIndexOf(q)).trim() : t.replace(q, "");
+    while (JOINTS.has(t.split(" ").at(-1).toLowerCase()) || /\s(a|an|the|your|our|its|their|of)$/i.test(t)) t = t.slice(0, t.lastIndexOf(" ")).replace(/[\s,;:–—-]+$/, "");
+  }
+  const open = t.lastIndexOf("(");
+  if (open > 11 && t.indexOf(")", open) < 0) t = t.slice(0, open).trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 function fallbackTagline(repo) {
   const fromDescription = conciseTagline(repo.description);
@@ -441,34 +600,48 @@ function baseSpec(repo) {
     rationale: "A clean, centered layout that puts the project name first."
   };
 }
+function feedMark(repo) {
+  if (repo.ownerType === "Organization") return { mark: "avatar" };
+  const emoji = symbolFor(repo);
+  return emoji ? { mark: "emoji", emoji } : { mark: "monogram" };
+}
 function fallbackDesigns(repo) {
   const rand = seeded(repo.fullName.toLowerCase());
   const base = baseSpec(repo);
-  const preferred = LANGUAGE_PALETTES[repo.language ?? ""] ?? [];
-  const start = Math.floor(rand() * LAYOUT_ORDER.length);
-  const layouts = Array.from({ length: CONCEPT_COUNT }, (_, i) => LAYOUT_ORDER[(start + i) % LAYOUT_ORDER.length]);
-  const used = /* @__PURE__ */ new Set();
-  const palettes = [];
-  for (let i = 0; i < CONCEPT_COUNT; i++) {
-    const pool = i === 2 ? ALL_LIGHT : [...preferred.filter((p) => ALL_DARK.includes(p)), ...ALL_DARK];
-    const candidates = pool.filter((p) => !used.has(p));
-    const choice = i < 2 && candidates.length && preferred.includes(candidates[0]) ? candidates[0] : pick(candidates.length ? candidates : pool, rand);
-    used.add(choice);
-    palettes.push(choice);
-  }
-  const concepts = layouts.map((layout, i) => {
-    const style = LAYOUT_STYLE[layout];
-    const palette = layout === "terminal" && i !== 2 ? "terminal" : palettes[i];
-    return {
+  const object2 = feedMark(repo);
+  const line = feedLine(repo.description || base.tagline, repo.name) || base.tagline;
+  const field = pick(FIELDS, rand);
+  const neutral = rand() > 0.5 ? "snow" : "obsidian";
+  const feed = (layout, palette, rationale) => ({
+    ...base,
+    ...object2,
+    layout,
+    palette,
+    background: "flat",
+    font: pick(LAYOUT_STYLE[layout].fonts, rand),
+    tagline: line,
+    rationale
+  });
+  const detail = pick(DETAIL_LAYOUTS, rand);
+  const style = LAYOUT_STYLE[detail];
+  const preferred = (LANGUAGE_PALETTES[repo.language ?? ""] ?? []).filter((p) => ALL_DARK.includes(p));
+  const detailPalette = neutral === "snow" ? detail === "terminal" ? "terminal" : preferred[0] ?? pick(ALL_DARK, rand) : pick(ALL_LIGHT, rand);
+  const lead = repo.ownerType === "Organization" ? "brand" : field;
+  const third = lead === "brand" ? neutral === "snow" ? "obsidian" : "snow" : FIELDS[(FIELDS.indexOf(field) + 3) % FIELDS.length];
+  const concepts = [
+    feed("billboard", lead, "One color field, one large object and the name as big as it fits, so the card still reads at feed size."),
+    feed("lockup", neutral, "The mark and the name as a single logo-like unit on a plain background."),
+    feed("statement", third, "What the project does is the headline, for people who do not know the name yet."),
+    {
       ...base,
-      layout,
-      palette,
+      layout: detail,
+      palette: detailPalette,
       font: pick(style.fonts, rand),
       background: pick(style.backgrounds, rand),
-      mark: layout === "poster" || layout === "minimal" && rand() > 0.5 ? "monogram" : "avatar",
-      rationale: `A ${layout} layout in the ${palette} palette, chosen from the repository's language and metadata.`
-    };
-  });
+      mark: detail === "poster" ? "monogram" : "avatar",
+      rationale: `A ${detail} layout with topics and stats, for places where the card is shown large.`
+    }
+  ];
   return { repo: repo.fullName, source: "fallback", generatedAt: (/* @__PURE__ */ new Date()).toISOString(), concepts };
 }
 
@@ -542,17 +715,22 @@ var DESIGN_SCHEMA = {
 var SYSTEM_PROMPT = `You are the art director for RepoCard, which designs 1280x640 social preview images for GitHub repositories.
 Read the repository facts and propose ${CONCEPT_COUNT} visually DIFFERENT design concepts that fit what the project actually is.
 
+Most people see the card about 300-500 pixels wide, for under a second, between other cards. So the card needs one color, one object, one name and one short line. Anything else makes it weaker.
+
 Vocabulary (choose only from these values):
-- layout: spotlight (centered, logo above title; versatile), split (text left, large visual panel right; products and apps), editorial (magazine typography, serif; docs, writing, research, design), terminal (code window; CLIs, dev tools, infra), poster (huge bold type; libraries with short punchy names), minimal (quiet and precise; serious tooling, enterprise).
-- background: aurora (soft color glows), grid (blueprint lines), dots (dot matrix), diagonal (stripes), rings (concentric circles), solid.
-- palette: midnight, obsidian, aurora, ember, nebula, ocean, forest, terminal, crimson, gold (dark); paper, snow, mint, blush, sand, sky (light).
+- layout, for feeds: billboard (huge name beside one huge object), lockup (mark and name as one centered logo), statement (the tagline is the headline; best when the name says nothing about the project).
+- layout, with more detail: spotlight (centered, logo above title; versatile), split (text left, large visual panel right; products and apps), editorial (magazine typography, serif; docs, writing, research, design), terminal (code window; CLIs, dev tools, infra), poster (huge bold type; libraries with short punchy names), minimal (quiet and precise; serious tooling, enterprise).
+- background: flat (one even color; always use it with billboard, lockup and statement), aurora (soft color glows), grid (blueprint lines), dots (dot matrix), diagonal (stripes), rings (concentric circles), solid.
+- palette: brand (the whole card in the project's own color, taken from accent, or from the avatar when accent is omitted), lemon, tangerine, coral, bubblegum, lime, cobalt, violet (full-strength color fields), midnight, obsidian, aurora, ember, nebula, ocean, forest, terminal, crimson, gold (dark); paper, snow, mint, blush, sand, sky (light).
 - font: modern (Inter), geometric (Space Grotesk), technical (JetBrains Mono), editorial (Instrument Serif), friendly (Sora), expressive (Bricolage Grotesque).
-- mark: avatar (owner's avatar), monogram (initials tile), emoji (one emoji that symbolizes the project), none.
+- mark: avatar (owner's avatar; right when the owner is an organization, because it is usually the logo), emoji (one concrete object that stands for the project: a thing people can name, not an abstract symbol like \u2728 or \u{1F517}), monogram (first letter), none.
 
 Rules:
-- The 4 concepts must use 4 different layouts. At least one must use a light palette and at least one a dark palette.
+- The 4 concepts must use 4 different layouts. Concepts 1-3 use billboard, lockup and statement, best one first. Concept 4 uses one of the layouts with more detail.
+- Use 4 different palettes: one brand or full-strength color, one of snow or obsidian, at least one light and at least one dark.
 - title: the repository name exactly, e.g. "three.ws" stays "three.ws". You may only change letter case or turn dashes/underscores into spaces when the README writes it that way.
-- tagline: one specific phrase of 45-90 characters saying what the project does and for whom, reusing the project's own wording where possible. Not generic ("Create 3D AI agents" is too vague). No hype words like "revolutionary", "blazing", "next-gen". No emoji.
+- tagline for concepts 1-3: a complete phrase of 16-48 characters, in plain words, that tells a stranger what it is or what they can do with it ("Turn websites into LLM-ready data", "A cat clone with wings"). Never end it mid-thought.
+- tagline for concept 4: one specific phrase of 45-90 characters saying what the project does and for whom, reusing the project's own wording where possible. Not generic ("Create 3D AI agents" is too vague). No hype words like "revolutionary", "blazing", "next-gen". No emoji.
 - chips: up to 3 short lowercase keywords (max 16 characters each) a developer would search for.
 - accent: only if the project clearly has a brand color; otherwise omit.
 - rationale: one sentence explaining why this concept fits the project.
@@ -603,15 +781,21 @@ function normalizeConcepts(raw, repo) {
     spec.title = faithfulTitle(spec.title, repo.name);
     if (seenLayouts.has(spec.layout)) continue;
     seenLayouts.add(spec.layout);
-    out.push(spec);
+    out.push(isFeedLayout(spec.layout) ? feedSpec(spec, repo) : spec);
   }
   for (const f of fallback) {
     if (out.length >= CONCEPT_COUNT) break;
     if (seenLayouts.has(f.layout)) continue;
     seenLayouts.add(f.layout);
-    out.push({ ...f, tagline: out[0]?.tagline ?? f.tagline, chips: out[0]?.chips ?? f.chips });
+    const like = out.find((o) => isFeedLayout(o.layout) === isFeedLayout(f.layout));
+    out.push({ ...f, tagline: like?.tagline ?? f.tagline, chips: like?.chips ?? f.chips });
   }
-  return out;
+  return out.sort((a, b) => Number(isFeedLayout(b.layout)) - Number(isFeedLayout(a.layout)));
+}
+function feedSpec(spec, repo) {
+  const tagline2 = spec.tagline.length > FEED_LINE ? feedLine(spec.tagline, repo.name) : spec.tagline;
+  const mark2 = spec.mark === "avatar" && repo.ownerType !== "Organization" ? feedMark(repo) : {};
+  return { ...spec, ...mark2, background: "flat", tagline: tagline2 };
 }
 async function aiDesigns(repo, provider, timeoutMs = 25e3) {
   const raw = await withTimeout(
@@ -690,21 +874,36 @@ var GitHubClient = class {
   }
   options;
   fetcher;
+  /** Set once GitHub answers 401 to the configured token (revoked, expired or malformed). */
+  tokenRejected = false;
   headers(accept = "application/vnd.github+json") {
     const h2 = {
       accept,
       "user-agent": this.options.userAgent ?? "RepoCard (+https://github.com/nirholas/RepoCard)",
       "x-github-api-version": "2022-11-28"
     };
-    if (this.options.token) h2.authorization = `Bearer ${this.options.token}`;
+    const token = this.activeToken();
+    if (token) h2.authorization = `Bearer ${token}`;
     return h2;
   }
+  activeToken() {
+    return this.tokenRejected ? void 0 : this.options.token;
+  }
+  /**
+   * A revoked token makes GitHub refuse even public reads, which would take
+   * every card down until someone replaces the secret. Drop it instead and keep
+   * serving on the anonymous limit (60 requests an hour per IP).
+   */
+  rejectToken() {
+    if (this.tokenRejected) return;
+    this.tokenRejected = true;
+    console.warn("RepoCard: GitHub rejected GITHUB_TOKEN with 401; continuing unauthenticated. Replace the secret.");
+  }
   async request(path, accept) {
-    let res;
-    try {
-      res = await this.fetcher(`${API}${path}`, { headers: this.headers(accept) });
-    } catch (err) {
-      throw upstream(`Could not reach GitHub: ${err.message}`);
+    let res = await this.send(path, accept);
+    if (res.status === 401 && this.activeToken()) {
+      this.rejectToken();
+      res = await this.send(path, accept);
     }
     if (res.status === 403 || res.status === 429) {
       const reset = Number(res.headers.get("x-ratelimit-reset"));
@@ -717,13 +916,20 @@ var GitHubClient = class {
     }
     return res;
   }
+  async send(path, accept) {
+    try {
+      return await this.fetcher(`${API}${path}`, { headers: this.headers(accept) });
+    } catch (err) {
+      throw upstream(`Could not reach GitHub: ${err.message}`);
+    }
+  }
   /**
    * Repository data. With a token this is one GraphQL request (metadata,
    * languages, topics and README together, on GraphQL's separate rate limit);
    * otherwise, or if GraphQL fails, three REST requests.
    */
   async getRepo(ref) {
-    if (this.options.token) {
+    if (this.activeToken()) {
       try {
         const viaGraphql = await this.getRepoGraphql(ref);
         if (viaGraphql) return viaGraphql;
@@ -744,6 +950,7 @@ var GitHubClient = class {
     } catch {
       return null;
     }
+    if (res.status === 401) this.rejectToken();
     if (!res.ok) return null;
     const body = await res.json();
     if (body.errors?.some((e) => e.type === "NOT_FOUND") || body.data && body.data.repository === null) {
@@ -994,6 +1201,9 @@ function fitTitle(text, maxWidth, maxSize, minSize, ratio) {
 function breakable(title2) {
   return title2.replace(/([-_./])(?=\S)/g, "$1\u200B");
 }
+function unbroken(text) {
+  return text.replace(/(?<=(?:^|\s)\S{1,4})\/(?=\S{1,4}(?:\s|$))/g, "/\u2060");
+}
 function monogram(name) {
   const words = name.replace(/([a-z])([A-Z])/g, "$1 $2").split(/[\s\-_.]+/).filter(Boolean);
   const letters = words.length >= 2 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2);
@@ -1160,6 +1370,8 @@ function backgroundSvg(kind, p) {
       });
       break;
     }
+    case "flat":
+      break;
     case "solid":
     default:
       defs = `<linearGradient id="rc-s" x1="0" y1="0" x2="${WIDTH * 0.35}" y2="${HEIGHT}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${mix(p.bg, p.bg2, 0.6)}"/></linearGradient>`;
@@ -1172,6 +1384,35 @@ function injectBackground(svg, background) {
   const end = svg.indexOf(">");
   if (!svg.startsWith("<svg") || end < 0) throw new Error("Unexpected SVG output");
   return svg.slice(0, end + 1) + background + svg.slice(end + 1);
+}
+
+// src/render/dominant.ts
+function dominantColor(pixels) {
+  const BUCKETS = 24;
+  const weight = new Float64Array(BUCKETS);
+  const sum = Array.from({ length: BUCKETS }, () => [0, 0, 0]);
+  let opaque = 0;
+  let total = 0;
+  for (let i = 0; i + 3 < pixels.length; i += 4) {
+    const [r, g, b, a] = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
+    if (a < 200) continue;
+    opaque++;
+    const max = Math.max(r, g, b);
+    const chroma = max - Math.min(r, g, b);
+    if (chroma < 48 || max < 64) continue;
+    const hue = max === r ? ((g - b) / chroma + 6) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+    const k = Math.floor(hue / 6 * BUCKETS) % BUCKETS;
+    const w = chroma / 255;
+    weight[k] += w;
+    total += w;
+    sum[k][0] += r * w;
+    sum[k][1] += g * w;
+    sum[k][2] += b * w;
+  }
+  if (!opaque || total / opaque < 0.03) return null;
+  const best = weight.indexOf(Math.max(...weight));
+  const hex = sum[best].map((c) => Math.round(c / weight[best]).toString(16).padStart(2, "0"));
+  return `#${hex.join("")}`;
 }
 
 // src/render/fonts.ts
@@ -1441,7 +1682,109 @@ function minimal(ctx) {
     )
   );
 }
+var SAFE = 72;
+function object(ctx, size) {
+  const p = ctx.palette;
+  if (ctx.spec.mark === "avatar" && ctx.avatar) {
+    return h("img", { src: ctx.avatar, width: size, height: size, style: { width: size, height: size, borderRadius: size * 0.24 } });
+  }
+  if (ctx.spec.mark === "emoji" && ctx.spec.emoji) {
+    return div({ width: size, height: size, alignItems: "center", justifyContent: "center", fontSize: size * 0.94, lineHeight: 1 }, ctx.spec.emoji);
+  }
+  const letter = [...(ctx.spec.title || ctx.repo.name).replace(/[^\p{L}\p{N}]/gu, "")][0] ?? "?";
+  return div(
+    { width: size, height: size, alignItems: "center", justifyContent: "center", fontFamily: ctx.fonts.display, fontWeight: ctx.fonts.displayWeight, fontSize: size, lineHeight: 1, color: p.fg },
+    letter
+  );
+}
+var BILLBOARD_TEXT = 620;
+function billboardLines(title2) {
+  const lines = [];
+  for (const part of title2.split(/(?<=[-_./\s])(?=\S)/)) {
+    const last = lines.at(-1);
+    if (last !== void 0 && (last + part).length <= 8) lines[lines.length - 1] = last + part;
+    else lines.push(part);
+  }
+  return lines.length <= 3 && lines.every((l) => l.trim().length <= 11) ? lines.map((l) => l.trim()) : null;
+}
+function billboard(ctx) {
+  const lines = billboardLines(ctx.spec.title);
+  const width = lines ? BILLBOARD_TEXT : WIDTH - SAFE * 2;
+  const line = tagline(ctx, 42, lines ? 560 : 1e3, { marginTop: lines ? 26 : 18, fontWeight: 500, lineHeight: 1.22 });
+  if (lines) {
+    const longest = Math.max(...lines.map((l) => [...l].length));
+    const size = Math.floor(Math.min(290, 400 / lines.length, width / (longest * ctx.fonts.displayRatio)));
+    const style = { fontFamily: ctx.fonts.display, fontWeight: ctx.fonts.displayWeight, fontSize: size, lineHeight: 0.95, letterSpacing: `${ctx.fonts.displayTracking}em` };
+    return frame(
+      ctx,
+      { alignItems: "center", paddingLeft: SAFE },
+      div({ flexDirection: "column", width }, ...lines.map((l) => div(style, l)), line),
+      div({ position: "absolute", left: 808, top: 120, width: 400, height: 400 }, object(ctx, 400))
+    );
+  }
+  return frame(
+    ctx,
+    { flexDirection: "column", justifyContent: "flex-end", padding: `0 ${SAFE}px 64px` },
+    div({ position: "absolute", left: WIDTH - SAFE - 236, top: 44, width: 236, height: 236 }, object(ctx, 236)),
+    title(ctx, width, 190, 92, { lineHeight: 0.98 }),
+    line
+  );
+}
+function lockup(ctx) {
+  const inner = WIDTH - SAFE * 2;
+  const length = [...ctx.spec.title].length;
+  const stacked = length > 13;
+  const fit = fitTitle(ctx.spec.title, stacked ? inner : inner - 250, 190, 84, ctx.fonts.displayRatio);
+  const size = stacked ? 220 : Math.round(Math.max(150, Math.min(236, fit.size * 1.25)));
+  return frame(
+    ctx,
+    { flexDirection: "column", alignItems: "center", justifyContent: "center", padding: `0 ${SAFE}px` },
+    div(
+      { flexDirection: stacked ? "column" : "row", alignItems: "center", justifyContent: "center", gap: stacked ? 20 : Math.round(size * 0.2) },
+      ctx.spec.mark === "none" ? null : object(ctx, size),
+      title(ctx, stacked ? inner : inner - size - 40, 190, 84, stacked ? { textAlign: "center", justifyContent: "center" } : {})
+    ),
+    tagline(ctx, 42, 1e3, { marginTop: 30, fontWeight: 500, lineHeight: 1.22, textAlign: "center", justifyContent: "center" })
+  );
+}
+function fitBlock(text, width, height, max, min, ratio, lineHeight) {
+  const words = text.split(" ").map((w) => [...w].length);
+  for (let size = max; size > min; size -= 2) {
+    const perLine = width / (size * ratio);
+    let lines = 1;
+    let used = 0;
+    for (const w of words) {
+      if (used && used + 1 + w > perLine) {
+        lines++;
+        used = w;
+      } else used += (used ? 1 : 0) + w;
+    }
+    if (Math.max(...words) <= perLine && lines * size * lineHeight <= height) return size;
+  }
+  return min;
+}
+function statement(ctx) {
+  const width = WIDTH - SAFE * 2;
+  const text = unbroken(ctx.spec.tagline.replace(/\.$/, ""));
+  const size = fitBlock(text, width, 372, 128, 52, ctx.fonts.displayRatio, 1.04);
+  return frame(
+    ctx,
+    { flexDirection: "column", justifyContent: "space-between", padding: `60px ${SAFE}px 64px` },
+    div(
+      { alignItems: "center", gap: 24 },
+      ctx.spec.mark === "none" ? null : object(ctx, 92),
+      title(ctx, width - 130, 62, 40, { letterSpacing: "-0.02em" })
+    ),
+    div(
+      { maxWidth: width, fontFamily: ctx.fonts.display, fontWeight: ctx.fonts.displayWeight, fontSize: size, lineHeight: 1.04, letterSpacing: `${ctx.fonts.displayTracking}em`, color: ctx.palette.fg, lineClamp: 4 },
+      text
+    )
+  );
+}
 var LAYOUT_RENDERERS = {
+  billboard,
+  lockup,
+  statement,
   spotlight,
   split,
   editorial,
@@ -1449,7 +1792,12 @@ var LAYOUT_RENDERERS = {
   poster,
   minimal
 };
+function disc(ctx) {
+  return ctx.spec.palette === "brand" && ctx.spec.mark === "avatar" ? mix(ctx.palette.bg, "#ffffff", 0.92) : ctx.palette.bg2;
+}
 var LAYOUT_DECOR = {
+  // One disc separates the object from the field, whatever the object's own colors are.
+  billboard: (ctx) => billboardLines(ctx.spec.title) ? `<circle cx="1096" cy="320" r="372" fill="${disc(ctx)}"/>` : `<circle cx="${WIDTH - SAFE - 118}" cy="130" r="262" fill="${disc(ctx)}"/>`,
   split: (ctx) => glowSvg("rc-g", WIDTH - PAD - 400, (HEIGHT - 480) / 2, 400, 480, ctx.palette.accent, ctx.palette.mode === "dark" ? 0.32 : 0.28),
   terminal: (ctx) => glowSvg("rc-g", 90, 70, 1100, 500, ctx.palette.mode === "dark" ? "#000000" : ctx.palette.accent, ctx.palette.mode === "dark" ? 0.5 : 0.14)
 };
@@ -1515,11 +1863,36 @@ var RenderEngine = class {
     );
     return this.ready;
   }
+  /**
+   * The palette for a card. "brand" without an explicit accent takes its color
+   * from the avatar, and gives repositories whose avatar has no clear color a
+   * stable field of their own. Call after init().
+   */
+  palette({ spec, avatar, repo }) {
+    if (spec.palette !== "brand" || spec.accent) return resolvePalette(spec);
+    const accent = avatar && this.avatarColor(avatar);
+    if (accent) return resolvePalette({ ...spec, accent });
+    const fields = ["cobalt", "violet", "lemon", "tangerine", "coral"];
+    return resolvePalette({ palette: fields[fnv1a(`${repo.owner}/${repo.name}`.toLowerCase()) % fields.length] });
+  }
+  /** resvg decodes the PNG or JPEG, so the Worker needs no image library. */
+  avatarColor(avatar) {
+    try {
+      const resvg = new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><image href="${avatar}" width="48" height="48"/></svg>`);
+      const image = resvg.render();
+      const color = dominantColor(image.pixels);
+      image.free();
+      resvg.free();
+      return color;
+    } catch {
+      return null;
+    }
+  }
   async svg(input) {
     await this.init();
     const ctx = {
       spec: input.spec,
-      palette: resolvePalette(input.spec),
+      palette: this.palette(input),
       fonts: FONT_ROLES[input.spec.font],
       repo: input.repo,
       avatar: input.avatar,
@@ -1591,9 +1964,11 @@ Usage
 Options
   -o, --out <path>        Output file (card) or directory (bulk). Default: ./<repo>.png, ./social-previews
   -v, --variant <1-4>     Which design concept to use. Default: 1
-      --layout <name>     spotlight | split | editorial | terminal | poster | minimal
-      --palette <name>    midnight | obsidian | aurora | ember | nebula | ocean | forest | terminal |
-                          crimson | gold | paper | snow | mint | blush | sand | sky
+      --layout <name>     billboard | lockup | statement (made for feeds),
+                          spotlight | split | editorial | terminal | poster | minimal
+      --palette <name>    brand | lemon | tangerine | coral | bubblegum | lime | cobalt | violet |
+                          midnight | obsidian | aurora | ember | nebula | ocean | forest |
+                          terminal | crimson | gold | paper | snow | mint | blush | sand | sky
       --font <name>       modern | geometric | technical | editorial | friendly | expressive
       --tagline <text>    Override the tagline
       --endpoint <url>    Use a RepoCard server (AI designs) instead of rendering locally.

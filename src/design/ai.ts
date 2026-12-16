@@ -1,5 +1,5 @@
 import type { RepoData } from '../lib/github';
-import { fallbackDesigns, baseSpec } from './fallback';
+import { fallbackDesigns, baseSpec, feedLine, feedMark, FEED_LINE } from './fallback';
 import { sanitizeSpec } from './validate';
 import {
   BACKGROUNDS,
@@ -8,6 +8,7 @@ import {
   LAYOUTS,
   MARKS,
   PALETTE_NAMES,
+  isFeedLayout,
   type DesignSet,
   type DesignSpec,
 } from './types';
@@ -119,17 +120,22 @@ export const DESIGN_SCHEMA = {
 const SYSTEM_PROMPT = `You are the art director for RepoCard, which designs 1280x640 social preview images for GitHub repositories.
 Read the repository facts and propose ${CONCEPT_COUNT} visually DIFFERENT design concepts that fit what the project actually is.
 
+Most people see the card about 300-500 pixels wide, for under a second, between other cards. So the card needs one color, one object, one name and one short line. Anything else makes it weaker.
+
 Vocabulary (choose only from these values):
-- layout: spotlight (centered, logo above title; versatile), split (text left, large visual panel right; products and apps), editorial (magazine typography, serif; docs, writing, research, design), terminal (code window; CLIs, dev tools, infra), poster (huge bold type; libraries with short punchy names), minimal (quiet and precise; serious tooling, enterprise).
-- background: aurora (soft color glows), grid (blueprint lines), dots (dot matrix), diagonal (stripes), rings (concentric circles), solid.
-- palette: midnight, obsidian, aurora, ember, nebula, ocean, forest, terminal, crimson, gold (dark); paper, snow, mint, blush, sand, sky (light).
+- layout, for feeds: billboard (huge name beside one huge object), lockup (mark and name as one centered logo), statement (the tagline is the headline; best when the name says nothing about the project).
+- layout, with more detail: spotlight (centered, logo above title; versatile), split (text left, large visual panel right; products and apps), editorial (magazine typography, serif; docs, writing, research, design), terminal (code window; CLIs, dev tools, infra), poster (huge bold type; libraries with short punchy names), minimal (quiet and precise; serious tooling, enterprise).
+- background: flat (one even color; always use it with billboard, lockup and statement), aurora (soft color glows), grid (blueprint lines), dots (dot matrix), diagonal (stripes), rings (concentric circles), solid.
+- palette: brand (the whole card in the project's own color, taken from accent, or from the avatar when accent is omitted), lemon, tangerine, coral, bubblegum, lime, cobalt, violet (full-strength color fields), midnight, obsidian, aurora, ember, nebula, ocean, forest, terminal, crimson, gold (dark); paper, snow, mint, blush, sand, sky (light).
 - font: modern (Inter), geometric (Space Grotesk), technical (JetBrains Mono), editorial (Instrument Serif), friendly (Sora), expressive (Bricolage Grotesque).
-- mark: avatar (owner's avatar), monogram (initials tile), emoji (one emoji that symbolizes the project), none.
+- mark: avatar (owner's avatar; right when the owner is an organization, because it is usually the logo), emoji (one concrete object that stands for the project: a thing people can name, not an abstract symbol like ✨ or 🔗), monogram (first letter), none.
 
 Rules:
-- The 4 concepts must use 4 different layouts. At least one must use a light palette and at least one a dark palette.
+- The 4 concepts must use 4 different layouts. Concepts 1-3 use billboard, lockup and statement, best one first. Concept 4 uses one of the layouts with more detail.
+- Use 4 different palettes: one brand or full-strength color, one of snow or obsidian, at least one light and at least one dark.
 - title: the repository name exactly, e.g. "three.ws" stays "three.ws". You may only change letter case or turn dashes/underscores into spaces when the README writes it that way.
-- tagline: one specific phrase of 45-90 characters saying what the project does and for whom, reusing the project's own wording where possible. Not generic ("Create 3D AI agents" is too vague). No hype words like "revolutionary", "blazing", "next-gen". No emoji.
+- tagline for concepts 1-3: a complete phrase of 16-48 characters, in plain words, that tells a stranger what it is or what they can do with it ("Turn websites into LLM-ready data", "A cat clone with wings"). Never end it mid-thought.
+- tagline for concept 4: one specific phrase of 45-90 characters saying what the project does and for whom, reusing the project's own wording where possible. Not generic ("Create 3D AI agents" is too vague). No hype words like "revolutionary", "blazing", "next-gen". No emoji.
 - chips: up to 3 short lowercase keywords (max 16 characters each) a developer would search for.
 - accent: only if the project clearly has a brand color; otherwise omit.
 - rationale: one sentence explaining why this concept fits the project.
@@ -192,15 +198,24 @@ export function normalizeConcepts(raw: unknown, repo: RepoData): DesignSpec[] {
     spec.title = faithfulTitle(spec.title, repo.name);
     if (seenLayouts.has(spec.layout)) continue;
     seenLayouts.add(spec.layout);
-    out.push(spec);
+    out.push(isFeedLayout(spec.layout) ? feedSpec(spec, repo) : spec);
   }
   for (const f of fallback) {
     if (out.length >= CONCEPT_COUNT) break;
     if (seenLayouts.has(f.layout)) continue;
     seenLayouts.add(f.layout);
-    out.push({ ...f, tagline: out[0]?.tagline ?? f.tagline, chips: out[0]?.chips ?? f.chips });
+    const like = out.find((o) => isFeedLayout(o.layout) === isFeedLayout(f.layout));
+    out.push({ ...f, tagline: like?.tagline ?? f.tagline, chips: like?.chips ?? f.chips });
   }
-  return out;
+  // Variant 1 is what most people download and what the Action publishes, so it is always a feed layout.
+  return out.sort((a, b) => Number(isFeedLayout(b.layout)) - Number(isFeedLayout(a.layout)));
+}
+
+/** Hold a model's feed concept to the rules that make the layout work: flat field, one real object, one short line. */
+function feedSpec(spec: DesignSpec, repo: RepoData): DesignSpec {
+  const tagline = spec.tagline.length > FEED_LINE ? feedLine(spec.tagline, repo.name) : spec.tagline;
+  const mark = spec.mark === 'avatar' && repo.ownerType !== 'Organization' ? feedMark(repo) : {};
+  return { ...spec, ...mark, background: 'flat', tagline };
 }
 
 export async function aiDesigns(repo: RepoData, provider: LlmProvider, timeoutMs = 25_000): Promise<DesignSet> {

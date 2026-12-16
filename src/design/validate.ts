@@ -1,4 +1,4 @@
-import { ensureContrast, isHex, normalizeHex } from './color';
+import { contrast, ensureContrast, isHex, luminance, mix, normalizeHex } from './color';
 import { PALETTES } from './palettes';
 import {
   BACKGROUNDS,
@@ -74,10 +74,34 @@ export function sanitizeSpec(input: unknown, base: DesignSpec): DesignSpec {
 }
 
 /**
+ * A palette whose background is the given color at full strength. The hue is
+ * kept; only lightness moves, and only as far as needed for 7:1 text.
+ */
+export function fieldPalette(color: string): Palette {
+  const field = normalizeHex(color);
+  // White text suits colors people read as deep (blue, purple, red); ink suits the rest.
+  const light = luminance(field) > 0.2;
+  const fg = light ? mix(field, '#000000', 0.92) : '#ffffff';
+  const away = light ? '#ffffff' : '#000000';
+  let bg = field;
+  for (let t = 0.04; contrast(fg, bg) < 7 && t <= 1; t += 0.04) bg = mix(field, away, t);
+  return {
+    mode: light ? 'light' : 'dark',
+    bg,
+    bg2: light ? mix(bg, '#ffffff', 0.45) : mix(bg, '#ffffff', 0.16),
+    fg,
+    muted: ensureContrast(mix(fg, bg, 0.15), bg, 4.5),
+    accent: fg,
+    accent2: ensureContrast(mix(bg, away, 0.5), bg, 1.5),
+  };
+}
+
+/**
  * Resolve the palette for a spec, applying the optional brand accent and
  * enforcing contrast floors: text 7:1, secondary text 4.5:1, accent 3:1.
  */
 export function resolvePalette(spec: Pick<DesignSpec, 'palette' | 'accent'>): Palette {
+  if (spec.palette === 'brand' && spec.accent && isHex(spec.accent)) return fieldPalette(spec.accent);
   const p = PALETTES[spec.palette] ?? PALETTES.midnight;
   const accent = spec.accent && isHex(spec.accent) ? spec.accent : p.accent;
   return {

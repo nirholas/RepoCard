@@ -4,13 +4,14 @@ import {
   HEIGHT,
   WIDTH,
   breakable,
+  unbroken,
   chips,
   fitTitle,
   mark,
   stats,
   type CardContext,
 } from './components';
-import { div, type SatoriElement, type Style } from './h';
+import { div, h, type SatoriElement, type Style } from './h';
 
 const PAD = 80;
 
@@ -274,7 +275,131 @@ function minimal(ctx: CardContext): SatoriElement {
   );
 }
 
+/** Safe margin of the feed layouts. Survives a 1.91:1 crop and rounded corners. */
+const SAFE = 72;
+
+/**
+ * The one large object of a feed layout: the avatar, an emoji, or the first
+ * letter of the name set as a shape. Unlike mark(), it has no tile or ring.
+ */
+function object(ctx: CardContext, size: number): SatoriElement {
+  const p = ctx.palette;
+  if (ctx.spec.mark === 'avatar' && ctx.avatar) {
+    return h('img', { src: ctx.avatar, width: size, height: size, style: { width: size, height: size, borderRadius: size * 0.24 } });
+  }
+  if (ctx.spec.mark === 'emoji' && ctx.spec.emoji) {
+    return div({ width: size, height: size, alignItems: 'center', justifyContent: 'center', fontSize: size * 0.94, lineHeight: 1 }, ctx.spec.emoji);
+  }
+  const letter = [...(ctx.spec.title || ctx.repo.name).replace(/[^\p{L}\p{N}]/gu, '')][0] ?? '?';
+  return div(
+    { width: size, height: size, alignItems: 'center', justifyContent: 'center', fontFamily: ctx.fonts.display, fontWeight: ctx.fonts.displayWeight, fontSize: size, lineHeight: 1, color: p.fg },
+    letter,
+  );
+}
+
+const BILLBOARD_TEXT = 620;
+
+/**
+ * Names that stay huge next to the object, broken at their own separators:
+ * "forklift-simulator" is two short lines, "tensorflow" is one. Anything longer
+ * gets the full width below the object instead.
+ */
+export function billboardLines(title: string): string[] | null {
+  const lines: string[] = [];
+  for (const part of title.split(/(?<=[-_./\s])(?=\S)/)) {
+    const last = lines.at(-1);
+    if (last !== undefined && (last + part).length <= 8) lines[lines.length - 1] = last + part;
+    else lines.push(part);
+  }
+  return lines.length <= 3 && lines.every((l) => l.trim().length <= 11) ? lines.map((l) => l.trim()) : null;
+}
+
+/** A huge name and one huge object on a flat field of color. Nothing else but a single line. */
+function billboard(ctx: CardContext): SatoriElement {
+  const lines = billboardLines(ctx.spec.title);
+  const width = lines ? BILLBOARD_TEXT : WIDTH - SAFE * 2;
+  const line = tagline(ctx, 42, lines ? 560 : 1000, { marginTop: lines ? 26 : 18, fontWeight: 500, lineHeight: 1.22 });
+  if (lines) {
+    const longest = Math.max(...lines.map((l) => [...l].length));
+    const size = Math.floor(Math.min(290, 400 / lines.length, width / (longest * ctx.fonts.displayRatio)));
+    const style: Style = { fontFamily: ctx.fonts.display, fontWeight: ctx.fonts.displayWeight, fontSize: size, lineHeight: 0.95, letterSpacing: `${ctx.fonts.displayTracking}em` };
+    return frame(
+      ctx,
+      { alignItems: 'center', paddingLeft: SAFE },
+      div({ flexDirection: 'column', width }, ...lines.map((l) => div(style, l)), line),
+      div({ position: 'absolute', left: 808, top: 120, width: 400, height: 400 }, object(ctx, 400)),
+    );
+  }
+  return frame(
+    ctx,
+    { flexDirection: 'column', justifyContent: 'flex-end', padding: `0 ${SAFE}px 64px` },
+    div({ position: 'absolute', left: WIDTH - SAFE - 236, top: 44, width: 236, height: 236 }, object(ctx, 236)),
+    title(ctx, width, 190, 92, { lineHeight: 0.98 }),
+    line,
+  );
+}
+
+/** The mark and the name as one centered unit, the way a logo is drawn. */
+function lockup(ctx: CardContext): SatoriElement {
+  const inner = WIDTH - SAFE * 2;
+  const length = [...ctx.spec.title].length;
+  const stacked = length > 13;
+  const fit = fitTitle(ctx.spec.title, stacked ? inner : inner - 250, 190, 84, ctx.fonts.displayRatio);
+  const size = stacked ? 220 : Math.round(Math.max(150, Math.min(236, fit.size * 1.25)));
+  return frame(
+    ctx,
+    { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: `0 ${SAFE}px` },
+    div(
+      { flexDirection: stacked ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: stacked ? 20 : Math.round(size * 0.2) },
+      ctx.spec.mark === 'none' ? null : object(ctx, size),
+      title(ctx, stacked ? inner : inner - size - 40, 190, 84, stacked ? { textAlign: 'center', justifyContent: 'center' } : {}),
+    ),
+    tagline(ctx, 42, 1000, { marginTop: 30, fontWeight: 500, lineHeight: 1.22, textAlign: 'center', justifyContent: 'center' }),
+  );
+}
+
+/** The largest size at which `text`, wrapped word by word, fits a box. */
+export function fitBlock(text: string, width: number, height: number, max: number, min: number, ratio: number, lineHeight: number): number {
+  const words = text.split(' ').map((w) => [...w].length);
+  for (let size = max; size > min; size -= 2) {
+    const perLine = width / (size * ratio);
+    let lines = 1;
+    let used = 0;
+    for (const w of words) {
+      if (used && used + 1 + w > perLine) {
+        lines++;
+        used = w;
+      } else used += (used ? 1 : 0) + w;
+    }
+    if (Math.max(...words) <= perLine && lines * size * lineHeight <= height) return size;
+  }
+  return min;
+}
+
+/** What the project does, set as the headline; the name signs it. */
+function statement(ctx: CardContext): SatoriElement {
+  const width = WIDTH - SAFE * 2;
+  const text = unbroken(ctx.spec.tagline.replace(/\.$/, ''));
+  const size = fitBlock(text, width, 372, 128, 52, ctx.fonts.displayRatio, 1.04);
+  return frame(
+    ctx,
+    { flexDirection: 'column', justifyContent: 'space-between', padding: `60px ${SAFE}px 64px` },
+    div(
+      { alignItems: 'center', gap: 24 },
+      ctx.spec.mark === 'none' ? null : object(ctx, 92),
+      title(ctx, width - 130, 62, 40, { letterSpacing: '-0.02em' }),
+    ),
+    div(
+      { maxWidth: width, fontFamily: ctx.fonts.display, fontWeight: ctx.fonts.displayWeight, fontSize: size, lineHeight: 1.04, letterSpacing: `${ctx.fonts.displayTracking}em`, color: ctx.palette.fg, lineClamp: 4 },
+      text,
+    ),
+  );
+}
+
 export const LAYOUT_RENDERERS: Record<Layout, (ctx: CardContext) => SatoriElement> = {
+  billboard,
+  lockup,
+  statement,
   spotlight,
   split,
   editorial,
@@ -283,8 +408,18 @@ export const LAYOUT_RENDERERS: Record<Layout, (ctx: CardContext) => SatoriElemen
   minimal,
 };
 
+/** A logo on a field of its own color would disappear into a tint of it, so it gets white instead. */
+function disc(ctx: CardContext): string {
+  return ctx.spec.palette === 'brand' && ctx.spec.mark === 'avatar' ? mix(ctx.palette.bg, '#ffffff', 0.92) : ctx.palette.bg2;
+}
+
 /** Native SVG drawn between the background and the layout (shadows and glows). */
 export const LAYOUT_DECOR: Partial<Record<Layout, (ctx: CardContext) => string>> = {
+  // One disc separates the object from the field, whatever the object's own colors are.
+  billboard: (ctx) =>
+    billboardLines(ctx.spec.title)
+      ? `<circle cx="1096" cy="320" r="372" fill="${disc(ctx)}"/>`
+      : `<circle cx="${WIDTH - SAFE - 118}" cy="130" r="262" fill="${disc(ctx)}"/>`,
   split: (ctx) => glowSvg('rc-g', WIDTH - PAD - 400, (HEIGHT - 480) / 2, 400, 480, ctx.palette.accent, ctx.palette.mode === 'dark' ? 0.32 : 0.28),
   terminal: (ctx) => glowSvg('rc-g', 90, 70, 1100, 500, ctx.palette.mode === 'dark' ? '#000000' : ctx.palette.accent, ctx.palette.mode === 'dark' ? 0.5 : 0.14),
 };

@@ -13,7 +13,7 @@ inputs:
     description: Which of the four design concepts to use (1-4).
     default: '1'
   layout:
-    description: Optional layout override (spotlight, split, editorial, terminal, poster, minimal).
+    description: Optional layout override (billboard, lockup, statement, spotlight, split, editorial, terminal, poster, minimal).
     default: ''
   palette:
     description: Optional palette override (e.g. midnight, paper, ocean).

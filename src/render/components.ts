@@ -58,6 +58,11 @@ export function breakable(title: string): string {
   return title.replace(/([-_./])(?=\S)/g, '$1\u200b');
 }
 
+/** Keep short pairs such as "C/C++" and "CI/CD" on one line. */
+export function unbroken(text: string): string {
+  return text.replace(/(?<=(?:^|\s)\S{1,4})\/(?=\S{1,4}(?:\s|$))/g, '/\u2060');
+}
+
 export function monogram(name: string): string {
   const words = name
     .replace(/([a-z])([A-Z])/g, '$1 $2')

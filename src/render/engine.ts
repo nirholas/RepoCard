@@ -1,9 +1,11 @@
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import { resolvePalette } from '../design/validate';
+import { fnv1a } from '../lib/hash';
 import { toBase64 } from '../lib/base64';
-import type { DesignSpec, RenderOptions } from '../design/types';
+import type { DesignSpec, Palette, RenderOptions } from '../design/types';
 import { backgroundSvg, injectBackground } from './background';
 import { HEIGHT, WIDTH, type CardRepo } from './components';
+import { dominantColor } from './dominant';
 import { FONT_ROLES, type FontFace } from './fonts';
 import { LAYOUT_DECOR, LAYOUT_RENDERERS } from './layouts';
 
@@ -97,11 +99,38 @@ export class RenderEngine {
     return this.ready;
   }
 
+  /**
+   * The palette for a card. "brand" without an explicit accent takes its color
+   * from the avatar, and gives repositories whose avatar has no clear color a
+   * stable field of their own. Call after init().
+   */
+  private palette({ spec, avatar, repo }: CardInput): Palette {
+    if (spec.palette !== 'brand' || spec.accent) return resolvePalette(spec);
+    const accent = avatar && this.avatarColor(avatar);
+    if (accent) return resolvePalette({ ...spec, accent });
+    const fields = ['cobalt', 'violet', 'lemon', 'tangerine', 'coral'] as const;
+    return resolvePalette({ palette: fields[fnv1a(`${repo.owner}/${repo.name}`.toLowerCase()) % fields.length]! });
+  }
+
+  /** resvg decodes the PNG or JPEG, so the Worker needs no image library. */
+  private avatarColor(avatar: string): string | null {
+    try {
+      const resvg = new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><image href="${avatar}" width="48" height="48"/></svg>`);
+      const image = resvg.render();
+      const color = dominantColor(image.pixels);
+      image.free();
+      resvg.free();
+      return color;
+    } catch {
+      return null;
+    }
+  }
+
   async svg(input: CardInput): Promise<string> {
     await this.init();
     const ctx = {
       spec: input.spec,
-      palette: resolvePalette(input.spec),
+      palette: this.palette(input),
       fonts: FONT_ROLES[input.spec.font],
       repo: input.repo,
       avatar: input.avatar,

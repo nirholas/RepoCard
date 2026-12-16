@@ -6,6 +6,15 @@ import type { Palette, PaletteName } from './types';
  * test/palettes.test.ts enforces the contrast floors documented on Palette.
  */
 export const PALETTES: Record<PaletteName, Palette> = {
+  // Full-strength color fields. "brand" is a stand-in: resolvePalette rebuilds it from the project's own color.
+  brand: { mode: 'dark', bg: '#1d3fe0', bg2: '#1632b3', fg: '#ffffff', muted: '#e4e9ff', accent: '#ffffff', accent2: '#ffd60a' },
+  lemon: { mode: 'light', bg: '#ffd60a', bg2: '#ffe76b', fg: '#14120a', muted: '#3d3607', accent: '#14120a', accent2: '#1d3fe0' },
+  tangerine: { mode: 'light', bg: '#ff8a1f', bg2: '#ffb066', fg: '#1a0d02', muted: '#3d2106', accent: '#1a0d02', accent2: '#fff3e6' },
+  coral: { mode: 'light', bg: '#ff6f61', bg2: '#ff9a8f', fg: '#1d0604', muted: '#3d0f0a', accent: '#1d0604', accent2: '#fff0ee' },
+  bubblegum: { mode: 'light', bg: '#ff8fd0', bg2: '#ffb8e1', fg: '#25041a', muted: '#4a0d36', accent: '#25041a', accent2: '#fff0f9' },
+  lime: { mode: 'light', bg: '#a6e635', bg2: '#c6f27a', fg: '#101a02', muted: '#2b3d0a', accent: '#101a02', accent2: '#1d3fe0' },
+  cobalt: { mode: 'dark', bg: '#1d3fe0', bg2: '#1632b3', fg: '#ffffff', muted: '#e4e9ff', accent: '#ffd60a', accent2: '#8fa3ff' },
+  violet: { mode: 'dark', bg: '#6227e0', bg2: '#4c1bb5', fg: '#ffffff', muted: '#ece4ff', accent: '#ffd60a', accent2: '#c4a8ff' },
   midnight: { mode: 'dark', bg: '#0b1020', bg2: '#18214a', fg: '#f5f7ff', muted: '#a3add0', accent: '#7c9cff', accent2: '#c084fc' },
   obsidian: { mode: 'dark', bg: '#0a0a0a', bg2: '#1f1f1f', fg: '#fafafa', muted: '#a3a3a3', accent: '#e5e5e5', accent2: '#737373' },
   aurora: { mode: 'dark', bg: '#051a19', bg2: '#0c3532', fg: '#ecfdf5', muted: '#94c2b6', accent: '#34d399', accent2: '#22d3ee' },

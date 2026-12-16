@@ -1,3 +1,5 @@
+import { BACKGROUNDS, FONTS, LAYOUTS, PALETTE_NAMES } from './design/types';
+
 export function llmsTxt(origin: string): string {
   return `# RepoCard
 
@@ -55,10 +57,10 @@ GET ${origin}/card/{owner}/{repo}.svg
 
 Query parameters (all optional):
 - variant: 1-4, which AI concept (default 1)
-- layout: spotlight | split | editorial | terminal | poster | minimal
-- palette: midnight | obsidian | aurora | ember | nebula | ocean | forest | terminal | crimson | gold | paper | snow | mint | blush | sand | sky
-- font: modern | geometric | technical | editorial | friendly | expressive
-- background: aurora | grid | dots | diagonal | rings | solid
+- layout: ${LAYOUTS.join(' | ')}
+- palette: ${PALETTE_NAMES.join(' | ')}
+- font: ${FONTS.join(' | ')}
+- background: ${BACKGROUNDS.join(' | ')}
 - mark: avatar | monogram | emoji | none (emoji=<one emoji> with mark=emoji)
 - accent: hex color without #, adjusted automatically for legibility
 - title (max 48 chars), tagline (max 110 chars), chips (comma-separated, max 3)

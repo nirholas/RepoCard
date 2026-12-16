@@ -26,13 +26,22 @@ describe('normalizeConcepts', () => {
     const out = normalizeConcepts(dupes, repoFixture());
     expect(out).toHaveLength(4);
     expect(new Set(out.map((c) => c.layout)).size).toBe(4);
-    expect(out[0]!.layout).toBe('terminal');
+    expect(out.map((c) => c.layout)).toEqual(['billboard', 'lockup', 'terminal', 'spotlight']);
   });
 
   it('survives garbage', () => {
     expect(normalizeConcepts('lol', repoFixture())).toHaveLength(4);
     expect(normalizeConcepts({ concepts: 'x' }, repoFixture())).toHaveLength(4);
-    expect(normalizeConcepts([good.concepts[1]], repoFixture())[0]!.layout).toBe('editorial');
+    expect(normalizeConcepts([good.concepts[1]], repoFixture())[3]!.layout).toBe('editorial');
+  });
+
+  it('holds feed concepts to one short line, a flat field and a real object', () => {
+    const long = { ...good.concepts[0], layout: 'billboard', background: 'grid', palette: 'lemon', tagline: 'Composable widgets for building dashboards with TypeScript and a lot of patience.' };
+    const [org] = normalizeConcepts([long], repoFixture());
+    expect(org).toMatchObject({ layout: 'billboard', background: 'flat', mark: 'avatar', tagline: 'Composable widgets for building dashboards' });
+    // A person's avatar is the same on all of their repositories, so it cannot stand for one of them.
+    const [personal] = normalizeConcepts([long], repoFixture({ ownerType: 'User' }));
+    expect(personal!.mark).not.toBe('avatar');
   });
 });
 

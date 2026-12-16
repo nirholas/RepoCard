@@ -4,10 +4,21 @@
  * limited to short text and validated hex colors so every card stays legible.
  */
 
-export const LAYOUTS = ['spotlight', 'split', 'editorial', 'terminal', 'poster', 'minimal'] as const;
+export const LAYOUTS = ['billboard', 'lockup', 'statement', 'spotlight', 'split', 'editorial', 'terminal', 'poster', 'minimal'] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
-export const BACKGROUNDS = ['aurora', 'grid', 'dots', 'diagonal', 'rings', 'solid'] as const;
+/**
+ * Layouts built to be read at feed size: one color field, one object, one name,
+ * at most one line, and no metadata. They follow the patterns measured in
+ * docs/research/social-previews.md, so every set of concepts leads with them.
+ */
+export const FEED_LAYOUTS = ['billboard', 'lockup', 'statement'] as const satisfies readonly Layout[];
+
+export function isFeedLayout(layout: Layout): boolean {
+  return (FEED_LAYOUTS as readonly string[]).includes(layout);
+}
+
+export const BACKGROUNDS = ['flat', 'aurora', 'grid', 'dots', 'diagonal', 'rings', 'solid'] as const;
 export type Background = (typeof BACKGROUNDS)[number];
 
 export const FONTS = ['modern', 'geometric', 'technical', 'editorial', 'friendly', 'expressive'] as const;
@@ -17,6 +28,14 @@ export const MARKS = ['avatar', 'monogram', 'emoji', 'none'] as const;
 export type MarkKind = (typeof MARKS)[number];
 
 export const PALETTE_NAMES = [
+  'brand',
+  'lemon',
+  'tangerine',
+  'coral',
+  'bubblegum',
+  'lime',
+  'cobalt',
+  'violet',
   'midnight',
   'obsidian',
   'aurora',
@@ -58,7 +77,10 @@ export interface DesignSpec {
   layout: Layout;
   background: Background;
   palette: PaletteName;
-  /** Optional brand accent that overrides the palette accent when legible. */
+  /**
+   * Optional brand color. It replaces the palette accent when legible, and is
+   * the whole color field when the palette is "brand".
+   */
   accent?: string;
   font: FontPair;
   mark: MarkKind;

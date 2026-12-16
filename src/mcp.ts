@@ -2,8 +2,8 @@
  * Model Context Protocol server over Streamable HTTP (stateless, JSON responses).
  * Lets AI agents generate social previews: POST JSON-RPC 2.0 messages to /mcp.
  */
+import { BACKGROUNDS, FONTS, LAYOUTS, PALETTE_NAMES, type DesignSet } from './design/types';
 import { API_NOTE, VERSION, designsPayload, optionsPayload, repoListPayload, settingsUrl, setupSteps } from './cards';
-import type { DesignSet } from './design/types';
 import { sanitizeSpec } from './design/validate';
 import { HttpError } from './lib/errors';
 import { CORS_HEADERS, readJson } from './lib/http';
@@ -42,13 +42,14 @@ export const TOOLS = [
       properties: {
         repo: repoProp,
         variant: { type: 'integer', minimum: 1, maximum: 4, description: 'Which of the 4 AI concepts to render. Default 1.' },
-        layout: { type: 'string', enum: ['spotlight', 'split', 'editorial', 'terminal', 'poster', 'minimal'] },
+        layout: { type: 'string', enum: LAYOUTS, description: 'billboard, lockup and statement are built to be read at feed size; the others carry more detail.' },
         palette: {
           type: 'string',
-          enum: ['midnight', 'obsidian', 'aurora', 'ember', 'nebula', 'ocean', 'forest', 'terminal', 'crimson', 'gold', 'paper', 'snow', 'mint', 'blush', 'sand', 'sky'],
+          enum: PALETTE_NAMES,
+          description: '"brand" uses the accent, or the color of the owner avatar, as the whole background.',
         },
-        font: { type: 'string', enum: ['modern', 'geometric', 'technical', 'editorial', 'friendly', 'expressive'] },
-        background: { type: 'string', enum: ['aurora', 'grid', 'dots', 'diagonal', 'rings', 'solid'] },
+        font: { type: 'string', enum: FONTS },
+        background: { type: 'string', enum: BACKGROUNDS },
         title: { type: 'string', maxLength: 48 },
         tagline: { type: 'string', maxLength: 110 },
         accent: { type: 'string', description: 'Brand color as hex, e.g. #7c3aed.' },

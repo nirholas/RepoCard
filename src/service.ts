@@ -223,7 +223,7 @@ export class CardService {
     const set = await this.designs(ref, { mode: query.mode, repo });
     const concept = set.concepts[query.variant - 1] ?? set.concepts[0]!;
     const spec = Object.keys(query.overrides).length ? sanitizeSpec({ ...concept, ...query.overrides }, concept) : concept;
-    const avatar = spec.mark === 'avatar' || spec.layout === 'split' || spec.layout === 'editorial' ? await this.avatar(repo.avatarUrl) : null;
+    const avatar = spec.mark === 'avatar' || (spec.palette === 'brand' && !spec.accent) || spec.layout === 'split' || spec.layout === 'editorial' ? await this.avatar(repo.avatarUrl) : null;
     return {
       set,
       repo,

@@ -209,10 +209,10 @@ npx repocard apply your-username --yes</code></pre>
         <thead><tr><th>Parameter</th><th>Values</th></tr></thead>
         <tbody>
           <tr><td><code>variant</code></td><td>1-4 (default 1)</td></tr>
-          <tr><td><code>layout</code></td><td>spotlight, split, editorial, terminal, poster, minimal</td></tr>
-          <tr><td><code>palette</code></td><td>midnight, obsidian, aurora, ember, nebula, ocean, forest, terminal, crimson, gold, paper, snow, mint, blush, sand, sky</td></tr>
+          <tr><td><code>layout</code></td><td>billboard, lockup, statement, spotlight, split, editorial, terminal, poster, minimal</td></tr>
+          <tr><td><code>palette</code></td><td>brand, lemon, tangerine, coral, bubblegum, lime, cobalt, violet, midnight, obsidian, aurora, ember, nebula, ocean, forest, terminal, crimson, gold, paper, snow, mint, blush, sand, sky</td></tr>
           <tr><td><code>font</code></td><td>modern, geometric, technical, editorial, friendly, expressive</td></tr>
-          <tr><td><code>background</code></td><td>aurora, grid, dots, diagonal, rings, solid</td></tr>
+          <tr><td><code>background</code></td><td>flat, aurora, grid, dots, diagonal, rings, solid</td></tr>
           <tr><td><code>mark</code>, <code>emoji</code></td><td>avatar, monogram, emoji, none; <code>emoji=🚀</code> with <code>mark=emoji</code></td></tr>
           <tr><td><code>accent</code></td><td>Hex color without <code>#</code>, adjusted automatically if illegible</td></tr>
           <tr><td><code>title</code>, <code>tagline</code>, <code>chips</code></td><td>Text overrides; chips are comma-separated (max 3)</td></tr>
@@ -250,8 +250,8 @@ curl "<span data-origin>/api/v1/cards/vercel/next.js</span>"</code></pre>
       <h2 id="design">Design system</h2>
       <p>The model never writes free-form markup. It picks from a curated vocabulary, and code renders the result:</p>
       <ul>
-        <li><strong>Layouts:</strong> spotlight (centered), split (text and a visual panel), editorial (magazine serif), terminal (code window), poster (huge type), minimal (quiet and precise).</li>
-        <li><strong>Palettes:</strong> ten dark and six light schemes. Every palette meets WCAG contrast (7:1 for text, 4.5:1 for secondary text), and custom brand accents are adjusted until they're legible.</li>
+        <li><strong>Feed layouts:</strong> billboard (huge name, one huge object), lockup (mark and name as a logo), statement (the tagline is the headline). <strong>Detail layouts:</strong> spotlight (centered), split (text and a visual panel), editorial (magazine serif), terminal (code window), poster (huge type), minimal (quiet and precise).</li>
+        <li><strong>Palettes:</strong> seven full-strength color fields, ten dark and six light schemes, and <code>brand</code>, which builds the whole card from the project's own color (the accent, or the color of the owner's avatar). Every palette meets WCAG contrast (7:1 for text, 4.5:1 for secondary text), and custom brand accents are adjusted until they're legible.</li>
         <li><strong>Type:</strong> Inter, Space Grotesk, JetBrains Mono, Instrument Serif, Sora and Bricolage Grotesque, all SIL Open Font License. Emoji use Twemoji, and non-Latin scripts load matching Noto fonts on demand.</li>
         <li><strong>Copy:</strong> the model writes a one-line tagline and up to three keywords. Text is length-limited and cleaned before rendering.</li>
       </ul>

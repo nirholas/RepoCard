@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Three layouts made to be read at feed size, based on a study of the 2,921 custom cards among the
+  13,173 GitHub repositories with 5,000+ stars (`docs/research/social-previews.md`): `billboard`
+  (huge name, one huge object), `lockup` (mark and name as a logo) and `statement` (the promise is
+  the headline). Every new set of concepts leads with them; the six existing layouts remain, one per set.
+- Eight palettes: seven full-strength color fields, and `brand`, which builds the whole card from the
+  accent or from the color of the owner's avatar. Text stays at 7:1 contrast on any color.
+- Taglines on feed layouts are one whole phrase of about 48 characters and never end in "…".
+- Repositories of personal accounts get an object drawn from their subject instead of the owner's avatar.
+- `flat` background. Designs stored before this release are kept until they expire or are regenerated.
+
 ## 1.0.1 (2026-12-10)
 
 - Cards render on Cloudflare Workers again. satori's HarfBuzz text shaper crashed in workerd; a

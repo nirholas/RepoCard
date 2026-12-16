@@ -36,9 +36,11 @@ Usage
 Options
   -o, --out <path>        Output file (card) or directory (bulk). Default: ./<repo>.png, ./social-previews
   -v, --variant <1-4>     Which design concept to use. Default: 1
-      --layout <name>     spotlight | split | editorial | terminal | poster | minimal
-      --palette <name>    midnight | obsidian | aurora | ember | nebula | ocean | forest | terminal |
-                          crimson | gold | paper | snow | mint | blush | sand | sky
+      --layout <name>     billboard | lockup | statement (made for feeds),
+                          spotlight | split | editorial | terminal | poster | minimal
+      --palette <name>    brand | lemon | tangerine | coral | bubblegum | lime | cobalt | violet |
+                          midnight | obsidian | aurora | ember | nebula | ocean | forest |
+                          terminal | crimson | gold | paper | snow | mint | blush | sand | sky
       --font <name>       modern | geometric | technical | editorial | friendly | expressive
       --tagline <text>    Override the tagline
       --endpoint <url>    Use a RepoCard server (AI designs) instead of rendering locally.
