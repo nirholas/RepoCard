@@ -16,7 +16,7 @@
     "prepublishOnly": "node build.mjs"
   },
   "dependencies": {
-    "@cf-wasm/satori": "0.4.2",
+    "@cf-wasm/satori": "0.5.1",
     "@resvg/resvg-wasm": "2.6.2"
   },
   "peerDependencies": {
